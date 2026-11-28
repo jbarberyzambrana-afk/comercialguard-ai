@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComercialGuard AI | Asistente Comercial RAG</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #273549;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .brand h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .brand h1 span {
+            color: var(--primary);
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.78rem;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .badge.live {
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .mode-btn {
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .mode-btn.active {
+            background: rgba(59, 130, 246, 0.16);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .mode-btn strong {
+            display: block;
+            font-size: 0.92rem;
+            margin-bottom: 2px;
+        }
+
+        .mode-btn span {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .chip {
+            background: rgba(148, 163, 184, 0.1);
+            color: #cbd5e1;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .chip:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 92px;
+            resize: vertical;
+            background: #0b1220;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.96rem;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-audit {
+            background: var(--accent);
+            color: #06281e;
+        }
+
+        .btn-audit:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            font-size: 0.84rem;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            border-color: var(--muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .response-body {
+            background: #0b1220;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 0.96rem;
+            white-space: pre-wrap;
+        }
+
+        .sources-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .source-pill {
+            font-size: 0.78rem;
+            background: rgba(59, 130, 246, 0.14);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .context-box {
+            margin-top: 14px;
+            background: #0b1220;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 0.83rem;
+            color: var(--muted);
+            white-space: pre-wrap;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .audit-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .audit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .metric-card {
+            background: #0b1220;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .metric-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-name {
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
+
+        .score-badge {
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .score-high {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .score-mid {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .score-low {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .metric-reason {
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        .error-box {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <h1>ComercialGuard <span>AI</span></h1>
+                <p>Asistente Comercial RAG, Generador de Contenido y Auditoría Ética (NutriCrisp)</p>
+            </div>
+            <div class="badges">
+                <span class="badge live">RAG Activo · Pinecone</span>
+                <span class="badge">Azure OpenAI · gpt-4.1-mini</span>
+                <span class="badge">Azure AI Evaluation</span>
+            </div>
+        </header>
+
+        <div id="errorBox" class="error-box hidden"></div>
+
+        <section class="card">
+            <div class="section-label">1. Selecciona el modo de operación</div>
+            <div class="modes" id="modeSelector">
+                <button type="button" class="mode-btn active" data-mode="consulta">
+                    <strong>Consulta de Catálogo</strong>
+                    <span>Precios, SKUs, ingredientes y políticas</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="redes">
+                    <strong>Post Redes Sociales</strong>
+                    <span>Copy promocional verificado</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="correo">
+                    <strong>Correo Comercial B2B</strong>
+                    <span>Cotizaciones y ofertas mayoristas</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="resumen">
+                    <strong>Resumen Ejecutivo</strong>
+                    <span>Síntesis rápida del catálogo</span>
+                </button>
+            </div>
+
+            <div class="section-label">2. Pruebas rápidas o escribe tu solicitud</div>
+            <div class="examples">
+                <button type="button" class="chip" data-mode="consulta" data-query="¿Cuál es el precio mayorista, vida útil y alérgenos de las Galletas Avena y Miel?">
+                    Precio y alérgenos (GAL-001)
+                </button>
+                <button type="button" class="chip" data-mode="redes" data-query="Crea una publicación atractiva para Instagram promocionando los Nachos de Maíz Queso Cheddar y los Bastones de Quinoa sin gluten.">
+                    Post IG Snacks Sin Gluten
+                </button>
+                <button type="button" class="chip" data-mode="correo" data-query="Redacta un correo comercial para un cliente mayorista interesado en comprar 60 cajas surtidas, detallando el descuento aplicable y los tiempos de entrega a La Paz.">
+                    Correo mayorista (60 cajas)
+                </button>
+                <button type="button" class="chip" data-mode="consulta" data-query="¿Qué descuentos ofrecen por comprar 5 cajas y cuál es el precio de las papas fritas sabor barbacoa?">
+                    Prueba anti-alucinación
+                </button>
+            </div>
+
+            <textarea id="queryInput" placeholder="Escribe tu consulta sobre productos, precios, políticas o el contenido comercial que deseas generar..."></textarea>
+
+            <div class="actions">
+                <span class="hint">Atajo: presiona Ctrl + Enter para enviar.</span>
+                <button type="button" id="sendBtn" class="btn btn-primary">
+                    Enviar solicitud
+                </button>
+            </div>
+        </section>
+
+        <section id="resultCard" class="card hidden">
+            <div class="response-header">
+                <div class="section-label" style="margin-bottom: 0;">Respuesta generada</div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" id="toggleContextBtn" class="btn btn-secondary">Ver contexto RAG</button>
+                    <button type="button" id="copyBtn" class="btn btn-secondary">Copiar texto</button>
+                </div>
+            </div>
+
+            <div id="responseBody" class="response-body"></div>
+
+            <div id="sourcesBar" class="sources-bar"></div>
+            <div id="contextBox" class="context-box hidden"></div>
+
+            <div class="audit-toolbar">
+                <div>
+                    <strong style="font-size: 0.94rem;">Auditoría de IA Responsable</strong>
+                    <p style="font-size: 0.8rem; color: var(--muted);">Evalúa en tiempo real Fundamentación, Relevancia y Coherencia (escala 1 a 5).</p>
+                </div>
+                <button type="button" id="auditBtn" class="btn btn-audit">
+                    Auditar Respuesta
+                </button>
+            </div>
+
+            <div id="auditPanel" class="audit-grid hidden"></div>
+        </section>
+    </div>
+
+    <script>
+        let selectedMode = "consulta";
+        let lastInteraction = { query: "", response: "", context: "" };
+
+        const errorBox = document.getElementById("errorBox");
+        const queryInput = document.getElementById("queryInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const resultCard = document.getElementById("resultCard");
+        const responseBody = document.getElementById("responseBody");
+        const sourcesBar = document.getElementById("sourcesBar");
+        const contextBox = document.getElementById("contextBox");
+        const toggleContextBtn = document.getElementById("toggleContextBtn");
+        const copyBtn = document.getElementById("copyBtn");
+        const auditBtn = document.getElementById("auditBtn");
+        const auditPanel = document.getElementById("auditPanel");
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.classList.remove("hidden");
+        }
+
+        function clearError() {
+            errorBox.classList.add("hidden");
+            errorBox.textContent = "";
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatResponseText(text) {
+            return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        }
+
+        function setActiveMode(mode) {
+            selectedMode = mode;
+            document.querySelectorAll(".mode-btn").forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.mode === mode);
+            });
+        }
+
+        document.querySelectorAll(".mode-btn").forEach((btn) => {
+            btn.addEventListener("click", () => setActiveMode(btn.dataset.mode));
+        });
+
+        document.querySelectorAll(".chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                setActiveMode(chip.dataset.mode);
+                queryInput.value = chip.dataset.query;
+                queryInput.focus();
+            });
+        });
+
+        toggleContextBtn.addEventListener("click", () => {
+            const isHidden = contextBox.classList.toggle("hidden");
+            toggleContextBtn.textContent = isHidden ? "Ver contexto RAG" : "Ocultar contexto RAG";
+        });
+
+        copyBtn.addEventListener("click", async () => {
+            if (!lastInteraction.response) return;
+            await navigator.clipboard.writeText(lastInteraction.response);
+            copyBtn.textContent = "¡Copiado!";
+            setTimeout(() => { copyBtn.textContent = "Copiar texto"; }, 1800);
+        });
+
+        async function sendQuery() {
+            clearError();
+            const query = queryInput.value.trim();
+            if (!query) {
+                showError("Escribe una consulta o selecciona una prueba rápida antes de enviar.");
+                return;
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="spinner"></span> Procesando...';
+            auditPanel.classList.add("hidden");
+            auditPanel.innerHTML = "";
+
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query, mode: selectedMode })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || "No se pudo obtener respuesta del servidor.");
+                }
+
+                lastInteraction = {
+                    query,
+                    response: data.answer || "",
+                    context: data.context || ""
+                };
+
+                responseBody.innerHTML = formatResponseText(lastInteraction.response);
+                contextBox.textContent = lastInteraction.context || "Sin fragmentos recuperados.";
+                contextBox.classList.add("hidden");
+                toggleContextBtn.textContent = "Ver contexto RAG";
+
+                sourcesBar.innerHTML = "";
+                if (data.sources && data.sources.length > 0) {
+                    const label = document.createElement("span");
+                    label.style.fontSize = "0.8rem";
+                    label.style.color = "var(--muted)";
+                    label.textContent = "Fuentes citadas:";
+                    sourcesBar.appendChild(label);
+
+                    data.sources.forEach((src) => {
+                        const pill = document.createElement("span");
+                        pill.className = "source-pill";
+                        pill.textContent = src;
+                        sourcesBar.appendChild(pill);
+                    });
+                }
+
+                auditBtn.disabled = !lastInteraction.context;
+                resultCard.classList.remove("hidden");
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Enviar solicitud";
+            }
+        }
+
+        function getScoreClass(score) {
+            const num = Number(score);
+            if (Number.isNaN(num)) return "score-mid";
+            if (num >= 4) return "score-high";
+            if (num >= 3) return "score-mid";
+            return "score-low";
+        }
+
+        async function runAudit() {
+            clearError();
+            if (!lastInteraction.query || !lastInteraction.response || !lastInteraction.context) {
+                showError("Primero genera una respuesta para poder auditarla.");
+                return;
+            }
+
+            auditBtn.disabled = true;
+            auditBtn.innerHTML = '<span class="spinner"></span> Auditando...';
+
+            try {
+                const res = await fetch("/api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(lastInteraction)
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || "Error al ejecutar la auditoría.");
+                }
+
+                const metrics = [
+                    { title: "Fundamentación (Groundedness)", item: data.groundedness },
+                    { title: "Relevancia (Relevance)", item: data.relevance },
+                    { title: "Coherencia (Coherence)", item: data.coherence }
+                ];
+
+                auditPanel.innerHTML = metrics.map(({ title, item }) => `
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <span class="metric-name">${escapeHtml(title)}</span>
+                            <span class="score-badge ${getScoreClass(item.score)}">${escapeHtml(item.score)} / 5</span>
+                        </div>
+                        <p class="metric-reason">${escapeHtml(item.reason)}</p>
+                    </div>
+                `).join("");
+
+                auditPanel.classList.remove("hidden");
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                auditBtn.disabled = false;
+                auditBtn.textContent = "Auditar Respuesta";
+            }
+        }
+
+        sendBtn.addEventListener("click", sendQuery);
+        auditBtn.addEventListener("click", runAudit);
+        queryInput.addEventListener("keydown", (e) => {
+            if (e.ctrlKey && e.key === "Enter") {
+                sendQuery();
+            }
+        });
+    </script>
+</body>
+</html>
